@@ -1,11 +1,15 @@
 import { useNavigate } from "react-router-dom";
 import CartCard from "./Cart-card";
 import { useState } from "react";
+import CartCard from "./Cart-card";
+import { useState } from "react";
 import LoadingButton from "../common/LoadingButton";
+import { toast } from "react-toastify";
 import { toast } from "react-toastify";
 import CHECKOUT_SERVICE from "../../Firebase/checkoutService";
 import { setCheckoutProducts } from "../../redux/checkoutSlice";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
+
 export default function CartDesktopManage() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
@@ -44,12 +48,29 @@ export default function CartDesktopManage() {
       setLoading(false);
     }
   };
-  return <><h1 className="divider text-md sm:text-xl my-8 font-medium">
+
+  return (
+    <>
+      <h1 className="divider text-md sm:text-xl my-8 font-medium">
         Cart
-        <img src={"/cart.svg"} alt={"cart"} className="w-6 h-6 inline-block" /></h1><div className="flex flex-col gap-4">{UserCart?.selectedProducts?.map((item, index) => <CartCard key={item.docId || index} data={item} />)}</div>{UserCart.totalCost !== 0 ? <LoadingButton
-    isLoading={loading}
-    className="btn btn-primary w-full my-4"
-    onClick={handleCheckout}
-  >
-          Checkout ₹ {UserCart.totalCost}</LoadingButton> : <p className="text-center">No Products in Cart</p>}</>;
+        <img src={"/cart.svg"} alt={"cart"} className="w-6 h-6 inline-block" />
+      </h1>
+      <div className="flex flex-col gap-4">
+        {UserCart?.selectedProducts?.map((item, index) => (
+          <CartCard key={item.docId || index} data={item} />
+        ))}
+      </div>
+      {UserCart.totalCost !== 0 ? (
+        <LoadingButton
+          isLoading={loading}
+          className="btn btn-primary w-full my-4"
+          onClick={handleCheckout}
+        >
+          Checkout ₹ {UserCart.totalCost}
+        </LoadingButton>
+      ) : (
+        <p className="text-center">No Products in Cart</p>
+      )}
+    </>
+  );
 }

@@ -9,6 +9,9 @@ import { useUserDetails } from "./lib/hooks/GetDetailsHooks";
 import { toast } from "react-toastify";
 import { removeUserDetails } from "./redux/userDetailSlice";
 import CartDesktopManage from "./Components/Cart/cart-desktop-manage";
+import type { RootState } from "./redux/store/store";
+import type { User } from "firebase/auth";
+
 function App() {
   const PHONE_MENU_DATA = [
     { label: "Home", link: "/", svg: "/home.svg", loggedIn: false },
@@ -24,9 +27,10 @@ function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const Auth = useAppSelector((state) => state.Auth);
-  const isLoggedIn = useAppSelector((state) => state.Auth?.isLogged);
-  const userData = useAppSelector((state) => state.UserDetails);
+  const Auth = useAppSelector((state: RootState) => state.Auth);
+  const isLoggedIn = useAppSelector((state: RootState) => state.Auth?.isLogged);
+  const userData = useAppSelector((state: RootState) => state.UserDetails);
+
   useEffect(() => {
     const drawer = document.getElementById("my-drawer-4");
     if (drawer) drawer.checked = false;
@@ -34,7 +38,7 @@ function App() {
   useEffect(() => {
     const fetchUserDetails = async () => {
       try {
-        const resp = await AUTH_SERVICE.getCurrentUser();
+        const resp = (await AUTH_SERVICE.getCurrentUser()) as (User & { accessToken?: string }) | null;
         if (resp) {
           const { uid, displayName, email } = resp;
           dispatch(
@@ -45,6 +49,9 @@ function App() {
               isLogged: true
             })
           );
+          if (resp.accessToken) {
+            window.localStorage.setItem("authToken", resp.accessToken);
+          }
           if (resp.accessToken) {
             window.localStorage.setItem("authToken", resp.accessToken);
           }
