@@ -14,18 +14,17 @@ import {
   deleteObject
 } from "firebase/storage";
 import { Firestore, Storage, CloudFunction } from "./Config/Configuration";
-import { httpsCallable, Functions as FirebaseFunctions, HttpsCallable } from "firebase/functions";
-import { Product } from "../types";
+import { httpsCallable } from "firebase/functions";
 
 export class ProductService {
-  private db: FirebaseFirestore;
-  private storage: FirebaseStorage;
-  private cloudFunction: FirebaseFunctions;
-  private collectionName: string;
-  private storageFolderName: string;
-  private createStripeProduct: HttpsCallable<Record<string, unknown>, { product: string; id: string }>;
-  private updateStripeProduct: HttpsCallable<Record<string, unknown>, unknown>;
-  private deleteStripeProduct: HttpsCallable<Record<string, unknown>, unknown>;
+  db;
+  storage;
+  cloudFunction;
+  collectionName;
+  storageFolderName;
+  createStripeProduct;
+  updateStripeProduct;
+  deleteStripeProduct;
 
   constructor() {
     this.db = Firestore;
@@ -57,7 +56,6 @@ export class ProductService {
     };
     try {
       const stripeResponse = await this.createStripeProduct({ ...payload });
-      const stripeResponse = await this.createStripeProduct({ ...payload });
       const docRef = doc(this.db, this.collectionName, data.docId);
       const docSnap = await getDoc(docRef);
       if (docSnap.exists()) {
@@ -75,8 +73,8 @@ export class ProductService {
         console.log("No such document! Cannot add Stripe data to the database");
         return false;
       }
-    } catch (error: unknown) {
-      const err = error as Error;
+    } catch (error) {
+      const err = error;
       console.error("Error creating product in Stripe:", err?.message || error);
       return false;
     }
@@ -112,8 +110,8 @@ export class ProductService {
         }
       });
       return true;
-    } catch (error: unknown) {
-      const err = error as Error;
+    } catch (error) {
+      const err = error;
       console.error("Error updating product:", err?.message || error);
       return false;
     }
@@ -130,10 +128,9 @@ export class ProductService {
   async deleteProductInStripe(id) {
     try {
       const resp = await this.deleteStripeProduct({ id });
-      const resp = await this.deleteStripeProduct({ id });
       return resp.data;
-    } catch (error: unknown) {
-      const err = error as Error;
+    } catch (error) {
+      const err = error;
       console.error("Error deleting product in Stripe:", err?.message || error);
       return false;
     }

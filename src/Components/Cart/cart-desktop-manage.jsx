@@ -1,10 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import CartCard from "./Cart-card";
 import { useState } from "react";
-import CartCard from "./Cart-card";
-import { useState } from "react";
 import LoadingButton from "../common/LoadingButton";
-import { toast } from "react-toastify";
 import { toast } from "react-toastify";
 import CHECKOUT_SERVICE from "../../Firebase/checkoutService";
 import { setCheckoutProducts } from "../../redux/checkoutSlice";
